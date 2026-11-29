@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="블로그 GIF" />
+  <meta name="theme-color" content="#03C75A" />
+  <title>네이버 블로그 GIF 생성기</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #191f28;
+      --muted: #6b7684;
+      --line: #e5e8eb;
+      --naver: #03c75a;
+      --naver-dark: #02b350;
+      --naver-soft: #e8f8ef;
+      --blue: #3182f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--naver-dark);
+      background: var(--naver-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #cfd6df;
+      border-radius: 14px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafbfc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-box:active { background: #f0f4f8; border-color: var(--naver); }
+    .upload-box .icon { font-size: 32px; margin-bottom: 6px; }
+    .upload-box strong { font-size: 15px; color: var(--text); }
+    .upload-box span { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    input[type="file"] { display: none; }
+
+    video {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .pill-btn:active { background: #f2f4f6; }
+
+    .range-group { margin-top: 12px; }
+    .range-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .range-row label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--naver);
+      height: 24px;
+    }
+    .num-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .trim-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .trim-summary.warn { background: #fff7ed; color: #b45309; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-btn {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn.active {
+      border-color: var(--naver);
+      background: var(--naver-soft);
+    }
+    .preset-btn .p-name { display: block; font-size: 13px; font-weight: 700; color: var(--text); }
+    .preset-btn .p-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--naver); }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: var(--naver);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(3, 199, 90, 0.22);
+    }
+    .primary-btn:disabled {
+      background: #b9e6cc;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .primary-btn:active:not(:disabled) { background: var(--naver-dark); }
+
+    .progress-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e5e8eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--naver);
+      transition: width 0.12s;
+    }
+    .progress-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .result-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: block;
+      background: #000;
+    }
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .s-label { font-size: 11px; color: var(--muted); display: block; }
+    .stat-box .s-val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 2px; display: block; }
+    .stat-box .s-val.ok { color: var(--naver-dark); }
+    .stat-box .s-val.over { color: var(--danger); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sec-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .blue-btn {
+      width: 100%;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .tip {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎬 블로그 GIF 생성기</h1>
+      <span class="badge">브라우저 내 처리 · 무료</span>
+    </header>
+
+    <div class="card">
+      <label class="upload-box" for="videoInput">
+        <div class="icon">📱</div>
+        <strong id="uploadLabel">동영상 선택하기</strong>
+        <span>아이폰 사진 보관함 · 파일에서 바로 선택 (외부 전송 없음)</span>
+      </label>
+      <input id="videoInput" type="file" accept="video/*" />
+    </div>
+
+    <div id="editorSection" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>1. 구간 자르기</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="pill-btn" id="btnSetStart">현재→시작</button>
+            <button type="button" class="pill-btn" id="btnSetEnd">현재→끝</button>
+            <button type="button" class="pill-btn" id="btnPreviewClip">구간 재생</button>
+          </div>
+        </div>
+        <video id="videoPreview" playsinline preload="auto" controls muted></video>
+        <div class="meta-row">
+          <span id="videoMeta">0초 · 0×0</span>
+          <button type="button" class="pill-btn hidden" id="btnQuick8s">앞 8초만 선택</button>
+        </div>
+
+        <div class="range-group">
+          <div class="range-row">
+            <label for="startRange">시작(초)</label>
+            <input id="startRange" type="range" min="0" max="10" step="0.1" value="0" />
+            <input id="startNum" class="num-input" type="number" min="0" step="0.1" value="0" />
+          </div>
+          <div class="range-row">
+            <label for="endRange">끝(초)</label>
+            <input id="endRange" type="range" min="0" max="10" step="0.1" value="5" />
+            <input id="endNum" class="num-input" type="number" min="0" step="0.1" value="5" />
+          </div>
+        </div>
+
+        <div id="trimSummary" class="trim-summary">
+          <span>선택 길이: <strong id="clipLenText">0.0초</strong></span>
+          <span id="clipHint">네이버 블로그 딱 좋아요</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. 네이버 블로그 맞춤 화질·용량</div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn active" data-preset="safe">
+            <span class="p-name">🟢 안전 (10MB↓)</span>
+            <span class="p-sub">640px · 12fps</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="hq">
+            <span class="p-name">🔵 고화질 (18MB↓)</span>
+            <span class="p-sub">720px · 15fps</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="lite">
+            <span class="p-name">🟡 초경량 (5MB↓)</span>
+            <span class="p-sub">480px · 10fps</span>
+          </button>
+        </div>
+
+        <div class="options-grid">
+          <div class="field">
+            <label for="widthSelect">가로 크기</label>
+            <select id="widthSelect">
+              <option value="480">480px (초경량)</option>
+              <option value="640" selected>640px (블로그 추천)</option>
+              <option value="720">720px (고화질)</option>
+              <option value="800">800px (최대)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fpsSelect">프레임 (FPS)</label>
+            <select id="fpsSelect">
+              <option value="10">10 fps (용량 절약)</option>
+              <option value="12" selected>12 fps (자연스러움)</option>
+              <option value="15">15 fps (부드러움)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="speedSelect">재생 속도</label>
+            <select id="speedSelect">
+              <option value="1" selected>1.0배속 (원본)</option>
+              <option value="1.25">1.25배속</option>
+              <option value="1.5">1.5배속 (추천)</option>
+              <option value="2">2.0배속</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="limitSelect">목표 최대 용량</label>
+            <select id="limitSelect">
+              <option value="9.8" selected>10MB 이하 (안전)</option>
+              <option value="18.5">20MB 이하 (사진첨부)</option>
+              <option value="4.8">5MB 이하 (초경량)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input id="autoFitCheck" type="checkbox" checked />
+          <span>목표 용량을 넘으면 해상도/프레임을 자동으로 낮춰 다시 맞추기</span>
+        </label>
+      </div>
+
+      <button type="button" class="primary-btn" id="btnGenerate">GIF 만들기</button>
+
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-bar-bg"><div id="progressFill" class="progress-bar-fill"></div></div>
+        <div id="progressText" class="progress-text">준비 중...</div>
+      </div>
+    </div>
+
+    <div id="resultSection" class="card hidden">
+      <div class="card-title">
+        <span>3. 완성된 GIF</span>
+        <span id="resultBadge" class="badge">블로그 업로드 가능</span>
+      </div>
+      <img id="resultImg" class="result-img" alt="생성된 GIF 미리보기" />
+      <div class="result-stats">
+        <div class="stat-box">
+          <span class="s-label">파일 용량</span>
+          <span id="statSize" class="s-val">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-label">크기 / 프레임</span>
+          <span id="statDim" class="s-val">-</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-label">블로그 기준</span>
+          <span id="statStatus" class="s-val">-</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="blue-btn" id="btnShare">사진첩에 저장 / 공유</button>
+        <a id="btnDownload" class="sec-btn" download="naver_blog.gif" href="#">파일 다운로드</a>
+      </div>
+      <div class="tip">아이폰은 [사진첩에 저장 / 공유] → '이미지 저장'을 누르면 사진 앱에 바로 저장돼요.</div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Pure-JS GIF89a Encoder (Median-Cut 256 Palette + Fast Nearest Color + LZW)
+    // =========================================================================
+    const GifEncoder = (() => {
+      function writeString(buf, str) {
+        for (let i = 0; i < str.length; i++) buf.push(str.charCodeAt(i));
+      }
+      function writeShort(buf, v) {
+        buf.push(v & 0xff, (v >> 8) & 0xff);
+      }
+
+      function buildPaletteMedianCut(rgba, maxColors = 256) {
+        // Sample pixels for speed (up to ~16,000 samples)
+        const totalPixels = rgba.length >> 2;
+        const step = Math.max(1, Math.floor(totalPixels / 16000));
+        const samples = [];
+        for (let i = 0; i < totalPixels; i += step) {
+          const idx = i << 2;
+          samples.push([rgba[idx], rgba[idx + 1], rgba[idx + 2]]);
+        }
+
+        let boxes = [samples];
+        while (boxes.length < maxColors) {
+          let bestIdx = -1;
+          let bestRange = -1;
+          let bestChan = 0;
+          for (let b = 0; b < boxes.length; b++) {
+            const box = boxes[b];
+            if (box.length < 2) continue;
+            let minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
+            for (let i = 0; i < box.length; i++) {
+              const p = box[i];
+              if (p[0] < minR) minR = p[0]; if (p[0] > maxR) maxR = p[0];
+              if (p[1] < minG) minG = p[1]; if (p[1] > maxG) maxG = p[1];
+              if (p[2] < minB) minB = p[2]; if (p[2] > maxB) maxB = p[2];
+            }
+            const rRange = maxR - minR;
+            const gRange = maxG - minG;
+            const bRange = maxB - minB;
+            const range = Math.max(rRange, gRange, bRange);
+            if (range > bestRange) {
+              bestRange = range;
+              bestIdx = b;
+              bestChan = range === rRange ? 0 : (range === gRange ? 1 : 2);
+            }
+          }
+          if (bestIdx === -1 || bestRange === 0) break;
+          const target = boxes[bestIdx];
+          target.sort((a, b) => a[bestChan] - b[bestChan]);
+          const mid = target.length >> 1;
+          boxes.splice(bestIdx, 1, target.slice(0, mid), target.slice(mid));
+        }
+
+        const palette = new Uint8Array(256 * 3);
+        const count = Math.min(256, boxes.length);
+        for (let b = 0; b < count; b++) {
+          const box = boxes[b];
+          let sr = 0, sg = 0, sb = 0;
+          for (let i = 0; i < box.length; i++) {
+            sr += box[i][0];
+            sg += box[i][1];
+            sb += box[i][2];
+          }
+          const n = box.length || 1;
+          palette[b * 3] = Math.round(sr / n);
+          palette[b * 3 + 1] = Math.round(sg / n);
+          palette[b * 3 + 2] = Math.round(sb / n);
+        }
+        return { palette, count };
+      }
+
+      function mapPixels(rgba, palette, count) {
+        const len = rgba.length >> 2;
+        const indexed = new Uint8Array(len);
+        // 5-bit per channel lookup cache (32*32*32 = 32768) for super fast mapping
+        const cache = new Int16Array(32768);
+        cache.fill(-1);
+
+        for (let i = 0; i < len; i++) {
+          const off = i << 2;
+          const r = rgba[off];
+          const g = rgba[off + 1];
+          const b = rgba[off + 2];
+          const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+          let best = cache[key];
+          if (best === -1) {
+            let minDist = 1e9;
+            best = 0;
+            for (let c = 0; c < count; c++) {
+              const pOff = c * 3;
+              const dr = r - palette[pOff];
+              const dg = g - palette[pOff + 1];
+              const db = b - palette[pOff + 2];
+              const d = dr * dr + dg * dg + db * db;
+              if (d < minDist) {
+                minDist = d;
+                best = c;
+                if (d === 0) break;
+              }
+            }
+            cache[key] = best;
+          }
+          indexed[i] = best;
+        }
+        return indexed;
+      }
+
+      function lzwEncode(indexed, minCodeSize = 8) {
+        const clearCode = 1 << minCodeSize;
+        const eofCode = clearCode + 1;
+        const out = [minCodeSize];
+        let sub = [];
+
+        let bitBuf = 0;
+        let bitCount = 0;
+        function emit(code, size) {
+          bitBuf |= code << bitCount;
+          bitCount += size;
+          while (bitCount >= 8) {
+            sub.push(bitBuf & 0xff);
+            bitBuf >>= 8;
+            bitCount -= 8;
+            if (sub.length === 255) {
+              out.push(255);
+              for (let i = 0; i < 255; i++) out.push(sub[i]);
+              sub = [];
+            }
+          }
+        }
+
+        const table = new Int32Array(4096);
+        const keys = new Int32Array(4096);
+        let codeSize = minCodeSize + 1;
+        let nextCode = eofCode + 1;
+
+        function resetTable() {
+          table.fill(-1);
+          codeSize = minCodeSize + 1;
+          nextCode = eofCode + 1;
+        }
+
+        resetTable();
+        emit(clearCode, codeSize);
+
+        let prefix = indexed[0];
+        for (let i = 1; i < indexed.length; i++) {
+          const k = indexed[i];
+          const pair = (prefix << 8) | k;
+          // Simple linear-probing hash on 4096 slots (4096 max codes, use 8191 hash)
+          let found = -1;
+          for (let code = eofCode + 1; code < nextCode; code++) {
+            if (keys[code] === pair) {
+              found = code;
+              break;
+            }
+          }
+          if (found !== -1) {
+            prefix = found;
+          } else {
+            emit(prefix, codeSize);
+            if (nextCode < 4096) {
+              keys[nextCode] = pair;
+              if (nextCode === (1 << codeSize) && codeSize < 12) {
+                codeSize++;
+              }
+              nextCode++;
+            } else {
+              emit(clearCode, codeSize);
+              resetTable();
+            }
+            prefix = k;
+          }
+        }
+        emit(prefix, codeSize);
+        emit(eofCode, codeSize);
+
+        if (bitCount > 0) sub.push(bitBuf & 0xff);
+        if (sub.length > 0) {
+          out.push(sub.length);
+          for (let i = 0; i < sub.length; i++) out.push(sub[i]);
+        }
+        out.push(0); // block terminator
+        return out;
+      }
+
+      // Faster hash-table LZW for smooth mobile performance
+      function lzwEncodeFast(indexed, minCodeSize = 8) {
+        const clearCode = 1 << minCodeSize;
+        const eofCode = clearCode + 1;
+        const out = [minCodeSize];
+        const sub = new Uint8Array(255);
+        let subLen = 0;
+
+        let bitBuf = 0;
+        let bitCount = 0;
+        function emit(code, size) {
+          bitBuf |= code << bitCount;
+          bitCount += size;
+          while (bitCount >= 8) {
+            sub[subLen++] = bitBuf & 0xff;
+            bitBuf >>= 8;
+            bitCount -= 8;
+            if (subLen === 255) {
+              out.push(255);
+              for (let i = 0; i < 255; i++) out.push(sub[i]);
+              subLen = 0;
+            }
+          }
+        }
+
+        const HASH_SIZE = 8191;
+        const hashKey = new Int32Array(HASH_SIZE);
+        const hashVal = new Int16Array(HASH_SIZE);
+        hashKey.fill(-1);
+
+        let codeSize = minCodeSize + 1;
+        let nextCode = eofCode + 1;
+
+        function reset() {
+          hashKey.fill(-1);
+          codeSize = minCodeSize + 1;
+          nextCode = eofCode + 1;
+        }
+
+        emit(clearCode, codeSize);
+        let prefix = indexed[0];
+
+        for (let i = 1; i < indexed.length; i++) {
+          const k = indexed[i];
+          const pair = (prefix << 8) | k;
+          let h = ((pair * 2654435761) >>> 0) % HASH_SIZE;
+          while (hashKey[h] !== -1 && hashKey[h] !== pair) {
+            h = (h + 1) % HASH_SIZE;
+          }
+          if (hashKey[h] === pair) {
+            prefix = hashVal[h];
+          } else {
+            emit(prefix, codeSize);
+            if (nextCode < 4096) {
+              hashKey[h] = pair;
+              hashVal[h] = nextCode;
+              if (nextCode === (1 << codeSize) && codeSize < 12) {
+                codeSize++;
+              }
+              nextCode++;
+            } else {
+              emit(clearCode, codeSize);
+              reset();
+            }
+            prefix = k;
+          }
+        }
+        emit(prefix, codeSize);
+        emit(eofCode, codeSize);
+
+        if (bitCount > 0) sub[subLen++] = bitBuf & 0xff;
+        if (subLen > 0) {
+          out.push(subLen);
+          for (let i = 0; i < subLen; i++) out.push(sub[i]);
+        }
+        out.push(0);
+        return out;
+      }
+
+      async function encodeFrames(frames, width, height, delayCs, onProgress) {
+        const chunks = [];
+        const header = [];
+        writeString(header, 'GIF89a');
+        writeShort(header, width);
+        writeShort(header, height);
+        // Global Color Table flag = 0 (we use local color table per frame for best quality)
+        header.push(0x70, 0, 0);
+        // Netscape 2.0 loop extension (infinite loop)
+        header.push(0x21, 0xff, 11);
+        writeString(header, 'NETSCAPE2.0');
+        header.push(3, 1, 0, 0, 0);
+        chunks.push(new Uint8Array(header));
+
+        for (let i = 0; i < frames.length; i++) {
+          const rgba = frames[i];
+          const { palette, count } = buildPaletteMedianCut(rgba, 256);
+          const indexed = mapPixels(rgba, palette, count);
+          const lzw = lzwEncodeFast(indexed, 8);
+
+          const frameHead = [];
+          // Graphic Control Extension
+          frameHead.push(0x21, 0xf9, 4, 0x04);
+          writeShort(frameHead, delayCs);
+          frameHead.push(0, 0);
+          // Image Descriptor (with Local Color Table 256 colors: 0x87)
+          frameHead.push(0x2c);
+          writeShort(frameHead, 0);
+          writeShort(frameHead, 0);
+          writeShort(frameHead, width);
+          writeShort(frameHead, height);
+          frameHead.push(0x87);
+
+          chunks.push(new Uint8Array(frameHead));
+          chunks.push(palette);
+          chunks.push(new Uint8Array(lzw));
+
+          if (onProgress) onProgress(i + 1, frames.length);
+          // Yield to UI thread so progress bar stays responsive
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        chunks.push(new Uint8Array([0x3b])); // GIF trailer
+        return new Blob(chunks, { type: 'image/gif' });
+      }
+
+      return { encodeFrames };
+    })();
+
+    // =========================================================================
+    // UI & Video Processing Logic
+    // =========================================================================
+    const videoInput = document.getElementById('videoInput');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const editorSection = document.getElementById('editorSection');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoMeta = document.getElementById('videoMeta');
+    const btnQuick8s = document.getElementById('btnQuick8s');
+    const startRange = document.getElementById('startRange');
+    const endRange = document.getElementById('endRange');
+    const startNum = document.getElementById('startNum');
+    const endNum = document.getElementById('endNum');
+    const clipLenText = document.getElementById('clipLenText');
+    const clipHint = document.getElementById('clipHint');
+    const trimSummary = document.getElementById('trimSummary');
+    const btnSetStart = document.getElementById('btnSetStart');
+    const btnSetEnd = document.getElementById('btnSetEnd');
+    const btnPreviewClip = document.getElementById('btnPreviewClip');
+
+    const widthSelect = document.getElementById('widthSelect');
+    const fpsSelect = document.getElementById('fpsSelect');
+    const speedSelect = document.getElementById('speedSelect');
+    const limitSelect = document.getElementById('limitSelect');
+    const autoFitCheck = document.getElementById('autoFitCheck');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+
+    const resultSection = document.getElementById('resultSection');
+    const resultImg = document.getElementById('resultImg');
+    const resultBadge = document.getElementById('resultBadge');
+    const statSize = document.getElementById('statSize');
+    const statDim = document.getElementById('statDim');
+    const statStatus = document.getElementById('statStatus');
+    const btnShare = document.getElementById('btnShare');
+    const btnDownload = document.getElementById('btnDownload');
+
+    let videoUrl = null;
+    let videoDuration = 0;
+    let previewStopHandler = null;
+    let lastGifBlob = null;
+    let lastGifUrl = null;
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(file);
+      uploadLabel.textContent = file.name;
+      videoPreview.src = videoUrl;
+      resultSection.classList.add('hidden');
+      editorSection.classList.remove('hidden');
+    });
+
+    videoPreview.addEventListener('loadedmetadata', () => {
+      videoDuration = videoPreview.duration || 0;
+      const w = videoPreview.videoWidth;
+      const h = videoPreview.videoHeight;
+      videoMeta.textContent = `${videoDuration.toFixed(1)}초 · ${w}×${h}`;
+
+      const maxD = Math.max(0.5, Number(videoDuration.toFixed(1)));
+      startRange.max = maxD;
+      endRange.max = maxD;
+      startNum.max = maxD;
+      endNum.max = maxD;
+
+      startRange.value = 0;
+      startNum.value = 0;
+      const defaultEnd = Math.min(maxD, 8);
+      endRange.value = defaultEnd.toFixed(1);
+      endNum.value = defaultEnd.toFixed(1);
+
+      if (maxD > 8.5) {
+        btnQuick8s.classList.remove('hidden');
+      } else {
+        btnQuick8s.classList.add('hidden');
+      }
+      updateClipSummary();
+    });
+
+    function syncTrim(source, val) {
+      let s = parseFloat(startNum.value) || 0;
+      let e = parseFloat(endNum.value) || 0;
+      if (source === 'start') {
+        s = Math.max(0, Math.min(val, videoDuration - 0.3));
+        if (s >= e) e = Math.min(videoDuration, s + 0.5);
+      } else {
+        e = Math.min(videoDuration, Math.max(val, 0.3));
+        if (e <= s) s = Math.max(0, e - 0.5);
+      }
+      startRange.value = s.toFixed(1);
+      startNum.value = s.toFixed(1);
+      endRange.value = e.toFixed(1);
+      endNum.value = e.toFixed(1);
+      updateClipSummary();
+    }
+
+    startRange.addEventListener('input', () => syncTrim('start', parseFloat(startRange.value)));
+    startNum.addEventListener('change', () => syncTrim('start', parseFloat(startNum.value)));
+    endRange.addEventListener('input', () => syncTrim('end', parseFloat(endRange.value)));
+    endNum.addEventListener('change', () => syncTrim('end', parseFloat(endNum.value)));
+
+    btnSetStart.addEventListener('click', () => syncTrim('start', videoPreview.currentTime));
+    btnSetEnd.addEventListener('click', () => syncTrim('end', videoPreview.currentTime));
+    btnQuick8s.addEventListener('click', () => {
+      syncTrim('start', 0);
+      syncTrim('end', Math.min(videoDuration, 8));
+    });
+
+    btnPreviewClip.addEventListener('click', () => {
+      const s = parseFloat(startNum.value);
+      const e = parseFloat(endNum.value);
+      if (previewStopHandler) videoPreview.removeEventListener('timeupdate', previewStopHandler);
+      videoPreview.currentTime = s;
+      videoPreview.play();
+      previewStopHandler = () => {
+        if (videoPreview.currentTime >= e) {
+          videoPreview.pause();
+          videoPreview.removeEventListener('timeupdate', previewStopHandler);
+        }
+      };
+      videoPreview.addEventListener('timeupdate', previewStopHandler);
+    });
+
+    function updateClipSummary() {
+      const len = Math.max(0, parseFloat(endNum.value) - parseFloat(startNum.value));
+      const speed = parseFloat(speedSelect.value);
+      const outLen = len / speed;
+      clipLenText.textContent = `${len.toFixed(1)}초 (변환 후 ${outLen.toFixed(1)}초)`;
+      if (outLen > 10) {
+        trimSummary.classList.add('warn');
+        clipHint.textContent = '10초 이내가 용량·미리보기에 좋아요';
+      } else {
+        trimSummary.classList.remove('warn');
+        clipHint.textContent = '네이버 블로그 딱 좋아요';
+      }
+    }
+    speedSelect.addEventListener('change', updateClipSummary);
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = btn.dataset.preset;
+        if (p === 'safe') {
+          widthSelect.value = '640';
+          fpsSelect.value = '12';
+          limitSelect.value = '9.8';
+        } else if (p === 'hq') {
+          widthSelect.value = '720';
+          fpsSelect.value = '15';
+          limitSelect.value = '18.5';
+        } else {
+          widthSelect.value = '480';
+          fpsSelect.value = '10';
+          limitSelect.value = '4.8';
+        }
+      });
+    });
+
+    function seekVideo(video, time) {
+      return new Promise((resolve) => {
+        const onSeeked = () => {
+          video.removeEventListener('seeked', onSeeked);
+          resolve();
+        };
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = Math.min(Math.max(0, time), video.duration || time);
+      });
+    }
+
+    async function extractAndEncode(startSec, endSec, targetWidth, fps, speed, onStep) {
+      const vw = videoPreview.videoWidth;
+      const vh = videoPreview.videoHeight;
+      const outW = Math.min(targetWidth, vw);
+      const outH = Math.max(2, Math.round((vh / vw) * outW));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const clipDur = Math.max(0.3, endSec - startSec);
+      const outDur = clipDur / speed;
+      const totalFrames = Math.max(2, Math.round(outDur * fps));
+      const delayCs = Math.max(2, Math.round(100 / fps));
+
+      const frames = [];
+      videoPreview.pause();
+
+      for (let i = 0; i < totalFrames; i++) {
+        const t = startSec + (i / fps) * speed;
+        await seekVideo(videoPreview, Math.min(t, endSec));
+        ctx.drawImage(videoPreview, 0, 0, outW, outH);
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        frames.push(imgData.data);
+        onStep('프레임 추출', i + 1, totalFrames);
+      }
+
+      const blob = await GifEncoder.encodeFrames(frames, outW, outH, delayCs, (cur, tot) => {
+        onStep('GIF 압축', cur, tot);
+      });
+
+      return { blob, outW, outH, totalFrames };
+    }
+
+    btnGenerate.addEventListener('click', async () => {
+      if (!videoUrl) return;
+      const startSec = parseFloat(startNum.value);
+      const endSec = parseFloat(endNum.value);
+      let curWidth = parseInt(widthSelect.value, 10);
+      let curFps = parseInt(fpsSelect.value, 10);
+      const speed = parseFloat(speedSelect.value);
+      const maxMB = parseFloat(limitSelect.value);
+      const autoFit = autoFitCheck.checked;
+
+      btnGenerate.disabled = true;
+      progressWrap.style.display = 'block';
+      resultSection.classList.add('hidden');
+
+      try {
+        let attempt = 0;
+        let finalRes = null;
+
+        while (attempt < 4) {
+          attempt++;
+          const prefix = attempt > 1 ? `[용량 자동 조정 ${attempt}차] ` : '';
+          finalRes = await extractAndEncode(startSec, endSec, curWidth, curFps, speed, (phase, cur, tot) => {
+            const basePct = phase === '프레임 추출' ? 0 : 45;
+            const span = phase === '프레임 추출' ? 45 : 55;
+            const pct = Math.min(100, Math.round(basePct + (cur / tot) * span));
+            progressFill.style.width = `${pct}%`;
+            progressText.textContent = `${prefix}${phase} 중... (${cur}/${tot})`;
+          });
+
+          const sizeMB = finalRes.blob.size / (1024 * 1024);
+          if (!autoFit || sizeMB <= maxMB) break;
+
+          // Step down width & fps to fit target MB
+          if (curWidth > 480) {
+            curWidth = Math.max(400, Math.round(curWidth * 0.78));
+          } else if (curFps > 8) {
+            curFps = Math.max(8, curFps - 2);
+          } else {
+            curWidth = Math.max(320, Math.round(curWidth * 0.8));
+          }
+        }
+
+        if (lastGifUrl) URL.revokeObjectURL(lastGifUrl);
+        lastGifBlob = finalRes.blob;
+        lastGifUrl = URL.createObjectURL(lastGifBlob);
+
+        const sizeMB = lastGifBlob.size / (1024 * 1024);
+        resultImg.src = lastGifUrl;
+        btnDownload.href = lastGifUrl;
+        btnDownload.download = `naver_blog_${Date.now()}.gif`;
+
+        statSize.textContent = `${sizeMB.toFixed(2)} MB`;
+        statSize.className = 's-val ' + (sizeMB <= 20 ? 'ok' : 'over');
+        statDim.textContent = `${finalRes.outW}×${finalRes.outH} · ${finalRes.totalFrames}f`;
+
+        if (sizeMB <= 10) {
+          statStatus.textContent = '10MB↓ 완전안전';
+          statStatus.className = 's-val ok';
+          resultBadge.textContent = '블로그 업로드 가능 ✅';
+        } else if (sizeMB <= 20) {
+          statStatus.textContent = '20MB↓ 사진첨부 OK';
+          statStatus.className = 's-val ok';
+          resultBadge.textContent = '블로그 사진첨부 가능 ✅';
+        } else {
+          statStatus.textContent = '20MB 초과';
+          statStatus.className = 's-val over';
+          resultBadge.textContent = '구간을 더 줄여 주세요';
+        }
+
+        resultSection.classList.remove('hidden');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        alert('GIF 변환 중 오류가 났어요: ' + (err && err.message ? err.message : err));
+      } finally {
+        btnGenerate.disabled = false;
+        progressWrap.style.display = 'none';
+      }
+    });
+
+    btnShare.addEventListener('click', async () => {
+      if (!lastGifBlob) return;
+      const file = new File([lastGifBlob], `naver_blog_${Date.now()}.gif`, { type: 'image/gif' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '네이버 블로그 GIF' });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      btnDownload.click();
+    });
+  </script>
+</body>
+</html>
